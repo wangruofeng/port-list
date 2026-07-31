@@ -181,6 +181,7 @@
     transform: translateY(-2px);
     border-color: var(--accent);
     box-shadow: 0 4px 12px rgba(37,99,235,.15);
+    z-index: 10; /* 上浮时置于 sticky 分类标题(.cat-title z-index:5)之上，避免顶部边框被遮挡 */
   }
   .port-card.selected { border-color: var(--accent); background: var(--accent-soft); }
   .port-card .port {
@@ -558,6 +559,16 @@ function matchPort(p, q) {
 }
 
 function visiblePorts() {
+  if (activeTab === '最近使用') {
+    let list = recent.map(byId).filter(Boolean);
+    if (query) list = list.filter(p => matchPort(p, query));
+    return list;
+  }
+  if (activeTab === '收藏') {
+    let list = [...favs].map(byId).filter(Boolean);
+    if (query) list = list.filter(p => matchPort(p, query));
+    return list;
+  }
   let list = PORT_DATA;
   if (activeTab !== '全部') list = list.filter(p => p.cat === activeTab);
   if (query) list = list.filter(p => matchPort(p, query));
@@ -567,7 +578,7 @@ function visiblePorts() {
 /* ---------- 渲染：tabs ---------- */
 function renderTabs() {
   tabsEl.textContent = '';
-  for (const name of ['全部', ...CATS]) {
+  for (const name of ['全部', '最近使用', '收藏', ...CATS]) {
     const btn = document.createElement('button');
     btn.className = 'tab-btn' + (name === activeTab ? ' active' : '');
     btn.textContent = name;
@@ -651,42 +662,46 @@ function sectionEl(title, list, opts = {}) {
   return sec;
 }
 
+function renderEmpty(icon, title, desc) {
+  const empty = document.createElement('div');
+  empty.className = 'empty-state';
+  const big = document.createElement('div');
+  big.className = 'big';
+  big.textContent = icon;
+  const h3 = document.createElement('h3');
+  h3.textContent = title;
+  const p = document.createElement('p');
+  p.textContent = desc;
+  empty.appendChild(big); empty.appendChild(h3); empty.appendChild(p);
+  mainEl.appendChild(empty);
+}
+
 function renderMain() {
   mainEl.textContent = '';
   const list = visiblePorts();
   $('totalStat').textContent = PORT_DATA.length;
   $('matchStat').textContent = list.length;
 
-  const favList = [...favs].map(byId).filter(Boolean);
-  const recentList = recent.map(byId).filter(Boolean);
-
-  if (activeTab === '全部' && !query) {
-    if (favList.length) {
-      mainEl.appendChild(sectionEl('⭐ 收藏', favList, {
-        clearable: true,
-        onClear: () => { favs.clear(); writeLS(LS_FAV, []); syncStars(); renderMain(); refreshDetailFav(); toast('已清空收藏'); },
-      }));
-    }
-    if (recentList.length) {
-      mainEl.appendChild(sectionEl('🕘 最近使用', recentList, {
-        clearable: true,
-        onClear: () => { recent = []; writeLS(LS_RECENT, []); renderMain(); toast('已清空最近使用'); },
-      }));
-    }
+  // 「最近使用」/「收藏」作为独立 tab：单 section 展示，空时给出专属空状态
+  if (activeTab === '最近使用') {
+    if (!list.length) { renderEmpty('🕘', '暂无最近使用记录', '点击任意端口卡片查看详情后，会出现在这里。'); return; }
+    mainEl.appendChild(sectionEl('🕘 最近使用', list, {
+      clearable: true,
+      onClear: () => { recent = []; writeLS(LS_RECENT, []); renderMain(); toast('已清空最近使用'); },
+    }));
+    return;
+  }
+  if (activeTab === '收藏') {
+    if (!list.length) { renderEmpty('⭐', '还没有收藏的端口', '将鼠标悬停在端口卡片上，点击右上角星标即可收藏。'); return; }
+    mainEl.appendChild(sectionEl('⭐ 收藏', list, {
+      clearable: true,
+      onClear: () => { favs.clear(); writeLS(LS_FAV, []); syncStars(); renderMain(); refreshDetailFav(); toast('已清空收藏'); },
+    }));
+    return;
   }
 
   if (!list.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-state';
-    const big = document.createElement('div');
-    big.className = 'big';
-    big.textContent = '🔍';
-    const h3 = document.createElement('h3');
-    h3.textContent = '没有匹配的端口';
-    const p = document.createElement('p');
-    p.textContent = '试试端口号（3306）、服务名（mysql）或中文关键词（数据库）。';
-    empty.appendChild(big); empty.appendChild(h3); empty.appendChild(p);
-    mainEl.appendChild(empty);
+    renderEmpty('🔍', '没有匹配的端口', '试试端口号（3306）、服务名（mysql）或中文关键词（数据库）。');
     return;
   }
 
@@ -707,13 +722,13 @@ function toggleFav(id) {
   writeLS(LS_FAV, [...favs]);
   syncStars();
   refreshDetailFav();
-  if (activeTab === '全部' && !query) renderMain();
+  if (activeTab === '收藏') renderMain();
 }
 
 function pushRecent(id) {
   recent = [id, ...recent.filter(x => x !== id)].slice(0, RECENT_MAX);
   writeLS(LS_RECENT, recent);
-  if (activeTab === '全部' && !query) renderMain();
+  if (activeTab === '最近使用') renderMain();
 }
 
 function syncStars() {
