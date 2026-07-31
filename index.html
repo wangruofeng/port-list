@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>常用端口速查</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #1f2328;
+    --text-muted: #6b7280;
+    --text-faint: #9ca3af;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --success: #16a34a;
+    --star: #f59e0b;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --radius: 10px;
+  }
+  html.dark {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --border-strong: #484f58;
+    --text: #e6edf3;
+    --text-muted: #9198a1;
+    --text-faint: #6e7681;
+    --accent: #58a6ff;
+    --accent-hover: #79b8ff;
+    --accent-soft: #1a2332;
+    --danger: #f87171;
+    --danger-soft: #2a1a1c;
+    --success: #3fb950;
+    --star: #fbbf24;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 650; }
+  .logo .mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 16px; font-weight: 700; line-height: 1;
+  }
+  .logo .sub { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+  .spacer { flex: 1; }
+
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--text-muted); cursor: pointer;
+    display: grid; place-items: center; transition: all .15s; flex-shrink: 0;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  header .icon-btn { border: none; background: transparent; }
+  header .icon-btn:hover { background: var(--bg); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .search-wrap { flex: 1; position: relative; min-width: 0; }
+  .search-wrap svg.search-icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-faint); pointer-events: none;
+  }
+  #searchInput {
+    width: 100%; height: 38px; padding: 0 34px 0 34px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    outline: none; transition: border .15s, box-shadow .15s;
+  }
+  #searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #searchInput::placeholder { color: var(--text-faint); }
+  .search-wrap .clear-btn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 22px; border-radius: 50%; border: 0;
+    background: var(--border); color: var(--text-muted); cursor: pointer;
+    display: none; align-items: center; justify-content: center; padding: 0;
+  }
+  .search-wrap .clear-btn:hover { background: var(--border-strong); color: var(--text); }
+  .search-wrap .clear-btn.show { display: flex; }
+  .search-wrap .clear-btn svg { width: 12px; height: 12px; }
+  .search-wrap .search-hint {
+    position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; line-height: 1.4; color: var(--text-faint);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; background: var(--panel); pointer-events: none;
+  }
+  #searchInput:focus ~ .search-hint,
+  .search-wrap .clear-btn.show ~ .search-hint { display: none; }
+  @media (hover: none) { .search-wrap .search-hint { display: none; } }
+
+  .stat { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .stat b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Category tabs ---------- */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 10px 20px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0; height: 32px; padding: 0 14px;
+    border: 1px solid var(--border); border-radius: 16px;
+    background: var(--panel); color: var(--text-muted); font-size: 13px;
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--bg); color: var(--text); border-color: var(--border-strong); }
+  .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- App body ---------- */
+  .app-body { flex: 1; display: flex; overflow: hidden; }
+  main { flex: 1; overflow-y: auto; padding: 0 20px 60px; }
+
+  /* ---------- Sections & grid ---------- */
+  .cat-section { margin-bottom: 28px; }
+  .cat-section:first-child { margin-top: 18px; }
+  .cat-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin: 0; position: sticky; top: 0;
+    background: var(--bg); padding: 8px 0 12px; z-index: 5;
+  }
+  .cat-title .count {
+    font-size: 12px; color: var(--text-muted); font-weight: 400;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .cat-title .title-clear {
+    margin-left: auto; padding: 3px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all .12s;
+  }
+  .cat-title .title-clear:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+  .port-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .port-card {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 12px 8px 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .12s, border-color .12s, box-shadow .12s;
+    position: relative;
+  }
+  .port-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(37,99,235,.15);
+  }
+  .port-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .port-card .port {
+    font-size: 20px; font-weight: 700; color: var(--accent);
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+  .port-card .svc {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .port-card .proto {
+    font-size: 10px; color: var(--text-faint);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0 5px;
+  }
+  .fav-star {
+    position: absolute; top: 3px; right: 3px;
+    width: 20px; height: 20px; padding: 2px;
+    border: 0; background: transparent; cursor: pointer;
+    color: var(--text-faint); opacity: 0;
+    transition: opacity .12s, color .12s, transform .12s;
+  }
+  .fav-star svg { width: 100%; height: 100%; display: block; }
+  .port-card:hover .fav-star, .fav-star.on { opacity: 1; }
+  .fav-star:hover { color: var(--star); transform: scale(1.15); }
+  .fav-star.on { color: var(--star); }
+  .fav-star.on svg { fill: currentColor; }
+  @media (hover: none) { .fav-star { opacity: .45; } .fav-star.on { opacity: 1; } }
+
+  /* ---------- Empty state ---------- */
+  .empty-state {
+    max-width: 420px; margin: 10vh auto; text-align: center;
+    color: var(--text-muted);
+  }
+  .empty-state .big { font-size: 56px; margin-bottom: 14px; }
+  .empty-state h3 { margin: 0 0 8px; font-size: 17px; color: var(--text); }
+  .empty-state p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+
+  /* ---------- Detail panel ---------- */
+  .detail {
+    width: 340px; flex-shrink: 0; background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .detail.hidden { display: none; }
+  .detail-head {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .detail-big {
+    min-width: 84px; height: 72px; padding: 0 10px; font-size: 26px; font-weight: 700;
+    display: grid; place-items: center;
+    background: var(--bg); border-radius: var(--radius);
+    border: 1px solid var(--border); flex-shrink: 0; color: var(--accent);
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+  .detail-names { min-width: 0; }
+  .detail-names .cn { font-size: 16px; font-weight: 600; color: var(--text); margin: 0 0 4px; }
+  .detail-names .en { font-size: 12px; color: var(--text-muted); margin: 0; word-break: break-word; }
+  .detail-body { padding: 14px 18px 24px; }
+  .detail-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .detail-row label {
+    width: 66px; flex-shrink: 0; font-size: 12px; color: var(--text-muted);
+  }
+  .detail-row .value {
+    flex: 1; min-width: 0; font-size: 13px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px;
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .detail-row .copy-mini {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--text-muted); cursor: pointer;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .detail-row .copy-mini:hover { color: var(--accent); border-color: var(--accent); }
+  .detail-row .copy-mini svg { width: 13px; height: 13px; }
+
+  .detail-section-title {
+    font-size: 13px; font-weight: 600; color: var(--text-muted);
+    margin: 18px 0 10px; text-transform: uppercase; letter-spacing: .03em;
+  }
+  .detail-desc {
+    font-size: 13px; color: var(--text); line-height: 1.8;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px;
+  }
+
+  .detail-close {
+    display: none; margin-left: 0;
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 0; background: var(--bg); color: var(--text-muted); cursor: pointer;
+  }
+  .detail-close:hover { color: var(--text); }
+  .detail-fav {
+    margin-left: auto; flex-shrink: 0;
+    width: 28px; height: 28px; border-radius: 6px; padding: 4px;
+    border: 0; background: var(--bg); color: var(--text-muted); cursor: pointer;
+    display: grid; place-items: center; transition: color .12s;
+  }
+  .detail-fav svg { width: 100%; height: 100%; }
+  .detail-fav:hover { color: var(--star); }
+  .detail-fav.on { color: var(--star); }
+  .detail-fav.on svg { fill: currentColor; }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--panel);
+    padding: 9px 16px; border-radius: 8px; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    opacity: 0; pointer-events: none; transition: all .22s;
+    z-index: 200; display: flex; align-items: center; gap: 7px;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast svg { width: 15px; height: 15px; }
+
+  /* ---------- Tooltip ---------- */
+  #tooltip {
+    position: fixed; z-index: 150; pointer-events: none;
+    background: var(--text); color: var(--panel);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px;
+    opacity: 0; transform: translate(-50%, -100%); margin-top: -8px;
+    transition: opacity .12s; white-space: nowrap;
+  }
+  #tooltip.show { opacity: 1; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+  @media (max-width: 768px) {
+    header { padding: 12px 14px; }
+    .toolbar { padding: 8px 14px; }
+    .tabs { padding: 8px 14px; }
+    main { padding: 0 14px 50px; }
+    .cat-section:first-child { margin-top: 12px; }
+    .logo .sub { display: none; }
+    .port-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+    .app-body { flex-direction: column; }
+    .detail {
+      width: auto; border-left: 0; border-top: 1px solid var(--border);
+      max-height: 45vh; display: none;
+    }
+    .detail.visible { display: flex; }
+    .detail-close { display: grid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="mark">🔌</div>
+    <div>
+      常用端口速查
+      <div class="sub">端口号 / 服务 / 协议</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <a class="icon-btn" href="https://github.com/wangruofeng/port-list" target="_blank" rel="noopener noreferrer" title="查看 GitHub 源码" aria-label="GitHub 源码仓库">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.01-1.022-.015-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.335-1.725-1.335-1.725-1.087-.731.084-.716.084-.716 1.205.082 1.838 1.215 1.838 1.215 1.07 1.803 2.809 1.282 3.495.981.108-.763.417-1.282.76-1.577-2.665-.295-5.466-1.309-5.466-5.827 0-1.287.465-2.339 1.235-3.164-.135-.297-.54-1.498.105-3.121 0 0 1.005-.316 3.3 1.209.96-.262 1.98-.392 3-.397 1.02.005 2.04.135 3 .397 2.28-1.525 3.285-1.209 3.285-1.209.645 1.623.24 2.824.12 3.121.765.825 1.23 1.877 1.23 3.164 0 4.53-2.805 5.527-5.475 5.817.42.354.81 1.077.81 2.182 0 1.578-.015 2.846-.015 3.229 0 .309.21.678.825.562C20.565 21.917 24 17.495 24 12.292 24 5.78 18.627.5 12 .5z"/></svg>
+  </a>
+  <button class="icon-btn" id="themeBtn" title="切换深浅色"></button>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="搜索端口号、服务名或关键词（如：3306、mysql、数据库）…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button class="clear-btn" id="clearSearch" title="清空搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <kbd class="search-hint">/</kbd>
+  </div>
+  <div class="stat" id="statBar">共 <b id="totalStat">0</b> 个 · 匹配 <b id="matchStat">0</b> 个</div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="app-body">
+  <main id="main"></main>
+  <aside class="detail hidden" id="detail">
+    <div class="detail-head">
+      <div class="detail-big" id="detailBig">—</div>
+      <div class="detail-names">
+        <p class="cn" id="detailCn">—</p>
+        <p class="en" id="detailEn">—</p>
+      </div>
+      <button class="detail-fav" id="detailFav" title="收藏" aria-label="收藏"></button>
+      <button class="detail-close" id="detailClose" title="关闭详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </aside>
+</div>
+
+<div id="toast"></div>
+<div id="tooltip"></div>
+
+<script>
+/* =========================================================
+   常用端口速查
+   - 端口号 / 服务名 / 关键词搜索
+   - 分类浏览 + 收藏 + 最近使用
+   - 详情面板逐项复制
+   - 深浅色主题
+   ========================================================= */
+
+const PORT_DATA = [
+  // ---------- Web 服务 ----------
+  { port: 80, proto: 'TCP', svc: 'HTTP', cn: '超文本传输协议', cat: 'Web 服务', desc: '明文网页服务标准端口，浏览器默认访问端口。生产环境通常 301 跳转到 443。', kw: ['http', 'web', '网页', 'nginx', 'apache'] },
+  { port: 443, proto: 'TCP', svc: 'HTTPS', cn: '加密超文本传输协议', cat: 'Web 服务', desc: 'TLS/SSL 加密的网页服务标准端口，现代网站的默认入口。', kw: ['https', 'ssl', 'tls', 'web', '网页', '加密'] },
+  { port: 8000, proto: 'TCP', svc: 'HTTP Alt', cn: '备用网页端口', cat: 'Web 服务', desc: '常用备用 HTTP 端口，Django 开发服务器、多数 Python Web 框架默认使用。', kw: ['http', 'web', 'django', 'python', '备用'] },
+  { port: 8080, proto: 'TCP', svc: 'HTTP Proxy', cn: '网页代理/备用', cat: 'Web 服务', desc: '最常见的备用 HTTP 端口：Tomcat、Jenkins、各类代理服务默认端口。', kw: ['http', 'proxy', 'tomcat', 'jenkins', '代理', '备用'] },
+  { port: 8443, proto: 'TCP', svc: 'HTTPS Alt', cn: '备用加密网页端口', cat: 'Web 服务', desc: '备用 HTTPS 端口，常用于 Tomcat SSL、内部管理后台。', kw: ['https', 'ssl', 'tomcat', '备用', '加密'] },
+  { port: 3128, proto: 'TCP', svc: 'Squid', cn: 'Squid 代理', cat: 'Web 服务', desc: 'Squid 缓存代理服务器默认端口，企业内网常见正向代理。', kw: ['squid', 'proxy', '代理', '缓存'] },
+  { port: 1080, proto: 'TCP', svc: 'SOCKS', cn: 'SOCKS 代理', cat: 'Web 服务', desc: 'SOCKS5 代理协议标准端口，SSH 动态转发（ssh -D）也用它。', kw: ['socks', 'socks5', 'proxy', '代理', '翻墙'] },
+
+  // ---------- 数据库 ----------
+  { port: 3306, proto: 'TCP', svc: 'MySQL', cn: 'MySQL 数据库', cat: '数据库', desc: 'MySQL / MariaDB 默认端口，国内使用最广的关系型数据库。', kw: ['mysql', 'mariadb', '数据库', 'db', '关系型'] },
+  { port: 5432, proto: 'TCP', svc: 'PostgreSQL', cn: 'PostgreSQL 数据库', cat: '数据库', desc: 'PostgreSQL 默认端口，功能最强的开源关系型数据库。', kw: ['postgres', 'postgresql', 'pgsql', '数据库', 'db'] },
+  { port: 1433, proto: 'TCP', svc: 'SQL Server', cn: '微软 SQL Server', cat: '数据库', desc: 'Microsoft SQL Server 默认端口，Windows 生态企业常用。', kw: ['mssql', 'sqlserver', 'sql server', '微软', '数据库'] },
+  { port: 1521, proto: 'TCP', svc: 'Oracle', cn: 'Oracle 数据库', cat: '数据库', desc: 'Oracle 数据库监听默认端口，传统大型企业核心系统常见。', kw: ['oracle', '甲骨文', '数据库', 'db'] },
+  { port: 27017, proto: 'TCP', svc: 'MongoDB', cn: 'MongoDB 数据库', cat: '数据库', desc: 'MongoDB 默认端口，文档型 NoSQL 数据库。27018（分片）、27019（配置）顺延。', kw: ['mongo', 'mongodb', 'nosql', '文档', '数据库'] },
+  { port: 6379, proto: 'TCP', svc: 'Redis', cn: 'Redis 缓存', cat: '数据库', desc: 'Redis 默认端口，内存键值数据库，缓存/会话/分布式锁主力。', kw: ['redis', '缓存', 'cache', 'kv', '内存'] },
+  { port: 11211, proto: 'TCP', svc: 'Memcached', cn: 'Memcached 缓存', cat: '数据库', desc: 'Memcached 默认端口，简单的分布式内存缓存系统。', kw: ['memcached', '缓存', 'cache', '内存'] },
+  { port: 9200, proto: 'TCP', svc: 'Elasticsearch', cn: 'ES REST 接口', cat: '数据库', desc: 'Elasticsearch HTTP REST 端口，全文检索与日志分析引擎；9300 为节点间通信。', kw: ['elasticsearch', 'es', '搜索', '全文检索', '日志'] },
+  { port: 9042, proto: 'TCP', svc: 'Cassandra', cn: 'Cassandra CQL', cat: '数据库', desc: 'Apache Cassandra 客户端 CQL 协议端口，宽列分布式数据库。', kw: ['cassandra', 'cql', 'nosql', '数据库'] },
+  { port: 8086, proto: 'TCP', svc: 'InfluxDB', cn: 'InfluxDB 时序库', cat: '数据库', desc: 'InfluxDB 时序数据库 HTTP 端口，监控指标存储常用。', kw: ['influxdb', '时序', 'tsdb', '监控', '数据库'] },
+  { port: 8123, proto: 'TCP', svc: 'ClickHouse', cn: 'ClickHouse HTTP', cat: '数据库', desc: 'ClickHouse HTTP 接口端口（原生协议 9000），列式分析型数据库。', kw: ['clickhouse', 'ck', 'olap', '列式', '数据库'] },
+  { port: 7687, proto: 'TCP', svc: 'Neo4j Bolt', cn: 'Neo4j 图数据库', cat: '数据库', desc: 'Neo4j Bolt 二进制协议端口（HTTP 管理 7474），主流图数据库。', kw: ['neo4j', 'bolt', '图数据库', 'graph'] },
+  { port: 8529, proto: 'TCP', svc: 'ArangoDB', cn: 'ArangoDB 多模型库', cat: '数据库', desc: 'ArangoDB 默认端口，文档/图/键值多模型数据库。', kw: ['arangodb', '多模型', '数据库'] },
+  { port: 26257, proto: 'TCP', svc: 'CockroachDB', cn: 'CockroachDB', cat: '数据库', desc: 'CockroachDB 默认端口，兼容 PostgreSQL 协议的分布式 SQL 数据库。', kw: ['cockroach', 'cockroachdb', '分布式', '数据库'] },
+  { port: 8091, proto: 'TCP', svc: 'Couchbase', cn: 'Couchbase 管理', cat: '数据库', desc: 'Couchbase Web 管理控制台端口，文档型分布式数据库。', kw: ['couchbase', '数据库', '管理台'] },
+
+  // ---------- 消息队列 / 流 ----------
+  { port: 5672, proto: 'TCP', svc: 'RabbitMQ', cn: 'RabbitMQ AMQP', cat: '消息队列', desc: 'RabbitMQ AMQP 协议端口，管理后台为 15672。经典消息队列。', kw: ['rabbitmq', 'amqp', 'mq', '消息队列', '兔子'] },
+  { port: 15672, proto: 'TCP', svc: 'RabbitMQ Mgmt', cn: 'RabbitMQ 管理台', cat: '消息队列', desc: 'RabbitMQ Web 管理插件端口，查看队列/交换机/连接状态。', kw: ['rabbitmq', '管理', 'mq', '控制台'] },
+  { port: 9092, proto: 'TCP', svc: 'Kafka', cn: 'Kafka 消息流', cat: '消息队列', desc: 'Kafka Broker 默认明文端口（SSL 9093），高吞吐分布式消息流平台。', kw: ['kafka', 'mq', '消息', '流', 'stream'] },
+  { port: 2181, proto: 'TCP', svc: 'ZooKeeper', cn: 'ZooKeeper 协调', cat: '消息队列', desc: 'ZooKeeper 客户端端口，分布式协调服务，Kafka 老版本依赖它。', kw: ['zookeeper', 'zk', '协调', '分布式'] },
+  { port: 4222, proto: 'TCP', svc: 'NATS', cn: 'NATS 消息', cat: '消息队列', desc: 'NATS 客户端端口，轻量级云原生消息系统，监控端口 8222。', kw: ['nats', 'mq', '消息', '云原生'] },
+  { port: 1883, proto: 'TCP', svc: 'MQTT', cn: 'MQTT 物联网协议', cat: '消息队列', desc: 'MQTT 明文端口（TLS 8883），物联网场景主流发布/订阅协议。', kw: ['mqtt', 'iot', '物联网', '消息'] },
+  { port: 6650, proto: 'TCP', svc: 'Pulsar', cn: 'Pulsar 消息流', cat: '消息队列', desc: 'Apache Pulsar Broker 端口（管理 8080），存算分离消息流平台。', kw: ['pulsar', 'mq', '消息', '流'] },
+  { port: 61613, proto: 'TCP', svc: 'STOMP', cn: 'STOMP 消息协议', cat: '消息队列', desc: 'STOMP 简单文本消息协议端口，ActiveMQ 等支持。', kw: ['stomp', 'activemq', 'mq', '消息'] },
+
+  // ---------- 远程访问 ----------
+  { port: 22, proto: 'TCP', svc: 'SSH', cn: '安全外壳协议', cat: '远程访问', desc: 'SSH 远程登录/文件传输（SFTP/SCP）标准端口，服务器管理生命线。', kw: ['ssh', 'sftp', 'scp', '远程', '登录', 'shell'] },
+  { port: 23, proto: 'TCP', svc: 'Telnet', cn: 'Telnet 远程终端', cat: '远程访问', desc: 'Telnet 明文远程终端，已淘汰；但 telnet host port 仍是测连通性的常用命令。', kw: ['telnet', '远程', '明文', '测试'] },
+  { port: 3389, proto: 'TCP', svc: 'RDP', cn: 'Windows 远程桌面', cat: '远程访问', desc: 'Remote Desktop Protocol，Windows 远程桌面标准端口。', kw: ['rdp', '远程桌面', 'windows', '桌面'] },
+  { port: 5900, proto: 'TCP', svc: 'VNC', cn: 'VNC 远程桌面', cat: '远程访问', desc: 'VNC 远程图形桌面端口，:1 号桌面为 5901，依此类推。', kw: ['vnc', '远程桌面', '图形', 'linux'] },
+  { port: 1194, proto: 'UDP', svc: 'OpenVPN', cn: 'OpenVPN 虚拟专网', cat: '远程访问', desc: 'OpenVPN 默认 UDP 端口，经典开源 VPN 方案。', kw: ['openvpn', 'vpn', '虚拟专网'] },
+  { port: 51820, proto: 'UDP', svc: 'WireGuard', cn: 'WireGuard VPN', cat: '远程访问', desc: 'WireGuard 默认 UDP 端口，现代高性能 VPN 协议。', kw: ['wireguard', 'wg', 'vpn'] },
+  { port: 500, proto: 'UDP', svc: 'IKE/IPsec', cn: 'IPsec 密钥交换', cat: '远程访问', desc: 'IPsec VPN 的 IKE 密钥交换端口（NAT-T 走 4500/UDP）。', kw: ['ipsec', 'ike', 'vpn'] },
+  { port: 1723, proto: 'TCP', svc: 'PPTP', cn: 'PPTP 虚拟专网', cat: '远程访问', desc: 'PPTP VPN 端口，协议已不安全，仅遗留系统使用。', kw: ['pptp', 'vpn', '遗留'] },
+
+  // ---------- 邮件 ----------
+  { port: 25, proto: 'TCP', svc: 'SMTP', cn: '邮件发送（中转）', cat: '邮件', desc: 'SMTP 服务器间中转端口。云厂商普遍封禁出方向 25 防垃圾邮件。', kw: ['smtp', '邮件', 'email', '发送'] },
+  { port: 465, proto: 'TCP', svc: 'SMTPS', cn: '邮件发送（SSL）', cat: '邮件', desc: 'SMTP over SSL 提交端口，客户端加密发信常用。', kw: ['smtps', 'smtp', 'ssl', '邮件', '加密'] },
+  { port: 587, proto: 'TCP', svc: 'SMTP Submission', cn: '邮件提交（STARTTLS）', cat: '邮件', desc: '邮件客户端提交标准端口，STARTTLS 升级加密，现代推荐方式。', kw: ['smtp', 'submission', 'starttls', '邮件'] },
+  { port: 110, proto: 'TCP', svc: 'POP3', cn: '邮件接收（POP3）', cat: '邮件', desc: 'POP3 明文收信端口，下载到本地后服务器可删（加密版 995）。', kw: ['pop3', '邮件', '接收', 'email'] },
+  { port: 995, proto: 'TCP', svc: 'POP3S', cn: '邮件接收（POP3 SSL）', cat: '邮件', desc: 'POP3 over SSL 加密收信端口。', kw: ['pop3s', 'pop3', 'ssl', '邮件', '加密'] },
+  { port: 143, proto: 'TCP', svc: 'IMAP', cn: '邮件接收（IMAP）', cat: '邮件', desc: 'IMAP 明文收信端口，邮件保留在服务器多端同步（加密版 993）。', kw: ['imap', '邮件', '接收', '同步'] },
+  { port: 993, proto: 'TCP', svc: 'IMAPS', cn: '邮件接收（IMAP SSL）', cat: '邮件', desc: 'IMAP over SSL 加密收信端口，现代邮箱客户端默认。', kw: ['imaps', 'imap', 'ssl', '邮件', '加密'] },
+
+  // ---------- 文件传输 ----------
+  { port: 21, proto: 'TCP', svc: 'FTP', cn: '文件传输协议', cat: '文件传输', desc: 'FTP 控制端口（数据端口 20），明文协议，建议改用 SFTP。', kw: ['ftp', '文件', '传输'] },
+  { port: 20, proto: 'TCP', svc: 'FTP Data', cn: 'FTP 数据端口', cat: '文件传输', desc: 'FTP 主动模式数据端口，配合 21 号控制端口使用。', kw: ['ftp', 'data', '数据', '主动模式'] },
+  { port: 69, proto: 'UDP', svc: 'TFTP', cn: '简单文件传输', cat: '文件传输', desc: 'TFTP 简单文件传输，PXE 网络启动、网络设备固件升级常用。', kw: ['tftp', 'pxe', '固件', '文件'] },
+  { port: 445, proto: 'TCP', svc: 'SMB', cn: 'Windows 文件共享', cat: '文件传输', desc: 'SMB/CIFS 文件共享端口，Windows 网上邻居、NAS 挂载。勒索病毒常攻击目标，勿暴露公网。', kw: ['smb', 'cifs', '共享', 'windows', 'nas'] },
+  { port: 139, proto: 'TCP', svc: 'NetBIOS', cn: 'NetBIOS 会话', cat: '文件传输', desc: 'NetBIOS 会话服务端口，老式 Windows 共享，现代系统走 445。', kw: ['netbios', '共享', 'windows', '遗留'] },
+  { port: 2049, proto: 'TCP', svc: 'NFS', cn: '网络文件系统', cat: '文件传输', desc: 'NFS 网络文件系统端口，Linux/Unix 间共享目录标准方案。', kw: ['nfs', '文件', '共享', 'linux', '挂载'] },
+  { port: 873, proto: 'TCP', svc: 'rsync', cn: 'rsync 增量同步', cat: '文件传输', desc: 'rsync 守护模式端口，增量文件同步/备份利器。', kw: ['rsync', '同步', '备份', '增量'] },
+  { port: 548, proto: 'TCP', svc: 'AFP', cn: '苹果文件协议', cat: '文件传输', desc: 'Apple Filing Protocol，macOS 文件共享/Time Machine 旧协议。', kw: ['afp', 'apple', 'mac', '共享'] },
+
+  // ---------- 网络基础 ----------
+  { port: 53, proto: 'TCP/UDP', svc: 'DNS', cn: '域名解析', cat: '网络基础', desc: 'DNS 查询端口（UDP 为主，大响应/区域传送走 TCP），互联网地址簿。', kw: ['dns', '域名', '解析', 'domain'] },
+  { port: 67, proto: 'UDP', svc: 'DHCP Server', cn: 'DHCP 服务端', cat: '网络基础', desc: 'DHCP 服务器端口（客户端 68），局域网自动分配 IP。', kw: ['dhcp', 'ip', '分配', '局域网'] },
+  { port: 68, proto: 'UDP', svc: 'DHCP Client', cn: 'DHCP 客户端', cat: '网络基础', desc: 'DHCP 客户端端口，配合 67 完成地址租约。', kw: ['dhcp', 'client', '客户端'] },
+  { port: 123, proto: 'UDP', svc: 'NTP', cn: '网络时间同步', cat: '网络基础', desc: 'NTP 时间同步端口，服务器时钟校准基础服务。', kw: ['ntp', '时间', '同步', '时钟'] },
+  { port: 161, proto: 'UDP', svc: 'SNMP', cn: '网络设备管理', cat: '网络基础', desc: 'SNMP 管理端口（Trap 告警 162），监控交换机/路由器/打印机。', kw: ['snmp', '监控', '交换机', '网络设备'] },
+  { port: 514, proto: 'UDP', svc: 'Syslog', cn: '系统日志收集', cat: '网络基础', desc: 'Syslog 日志收集端口，网络设备与 Linux 日志集中管理。', kw: ['syslog', '日志', 'rsyslog'] },
+  { port: 88, proto: 'TCP/UDP', svc: 'Kerberos', cn: 'Kerberos 认证', cat: '网络基础', desc: 'Kerberos 认证协议端口，Windows AD 域控核心服务。', kw: ['kerberos', '认证', 'ad', '域'] },
+  { port: 389, proto: 'TCP', svc: 'LDAP', cn: '目录服务', cat: '网络基础', desc: 'LDAP 目录服务端口（加密 636），企业统一账号认证/AD 基础。', kw: ['ldap', '目录', '认证', 'ad'] },
+  { port: 636, proto: 'TCP', svc: 'LDAPS', cn: '加密目录服务', cat: '网络基础', desc: 'LDAP over SSL 加密目录服务端口。', kw: ['ldaps', 'ldap', 'ssl', '加密', '认证'] },
+  { port: 179, proto: 'TCP', svc: 'BGP', cn: '边界网关协议', cat: '网络基础', desc: 'BGP 路由协议端口，运营商级自治系统间路由交换。', kw: ['bgp', '路由', '运营商'] },
+  { port: 1812, proto: 'UDP', svc: 'RADIUS', cn: 'RADIUS 认证', cat: '网络基础', desc: 'RADIUS 认证端口（计费 1813），企业 WiFi/VPN 统一认证。', kw: ['radius', '认证', 'wifi', '计费'] },
+
+  // ---------- 容器 / 云原生 ----------
+  { port: 2375, proto: 'TCP', svc: 'Docker', cn: 'Docker API（明文）', cat: '容器云原生', desc: 'Docker API 明文端口，暴露公网等于送 root，生产必须用 2376 TLS。', kw: ['docker', 'api', '容器', '危险'] },
+  { port: 2376, proto: 'TCP', svc: 'Docker TLS', cn: 'Docker API（加密）', cat: '容器云原生', desc: 'Docker API TLS 加密端口，远程管理 Docker 守护进程。', kw: ['docker', 'tls', 'api', '容器'] },
+  { port: 6443, proto: 'TCP', svc: 'Kubernetes API', cn: 'K8s API 服务', cat: '容器云原生', desc: 'Kubernetes API Server 端口，kubectl 与集群通信入口。', kw: ['kubernetes', 'k8s', 'apiserver', 'kubectl'] },
+  { port: 10250, proto: 'TCP', svc: 'Kubelet', cn: 'K8s 节点代理', cat: '容器云原生', desc: 'Kubelet API 端口，节点上执行 exec/logs/指标采集。', kw: ['kubelet', 'k8s', 'kubernetes', '节点'] },
+  { port: 2379, proto: 'TCP', svc: 'etcd Client', cn: 'etcd 客户端', cat: '容器云原生', desc: 'etcd 客户端端口（节点间 2380），K8s 集群数据存储。', kw: ['etcd', 'k8s', 'kv', '存储'] },
+  { port: 8500, proto: 'TCP', svc: 'Consul', cn: 'Consul 服务发现', cat: '容器云原生', desc: 'Consul HTTP API 端口（DNS 8600），服务发现与配置中心。', kw: ['consul', '服务发现', 'hashicorp'] },
+  { port: 8200, proto: 'TCP', svc: 'Vault', cn: 'Vault 密钥管理', cat: '容器云原生', desc: 'HashiCorp Vault 端口，密钥/证书/敏感数据集中管理。', kw: ['vault', 'hashicorp', '密钥', 'secrets'] },
+  { port: 5000, proto: 'TCP', svc: 'Docker Registry', cn: '私有镜像仓库', cat: '容器云原生', desc: 'Docker Registry 私有镜像仓库默认端口；也是 Flask dev 默认端口。', kw: ['registry', 'docker', '镜像', 'flask'] },
+
+  // ---------- 监控 / 日志 ----------
+  { port: 9090, proto: 'TCP', svc: 'Prometheus', cn: 'Prometheus 监控', cat: '监控日志', desc: 'Prometheus Web UI/API 端口，云原生监控事实标准。', kw: ['prometheus', '监控', 'metrics', 'prom'] },
+  { port: 9100, proto: 'TCP', svc: 'node_exporter', cn: '主机指标采集', cat: '监控日志', desc: 'Prometheus node_exporter 端口，暴露 CPU/内存/磁盘等主机指标。', kw: ['node exporter', 'prometheus', '主机', '监控'] },
+  { port: 9093, proto: 'TCP', svc: 'Alertmanager', cn: 'Prometheus 告警', cat: '监控日志', desc: 'Alertmanager 端口，Prometheus 告警聚合/路由/静默。', kw: ['alertmanager', 'prometheus', '告警'] },
+  { port: 3000, proto: 'TCP', svc: 'Grafana', cn: 'Grafana 看板', cat: '监控日志', desc: 'Grafana 默认端口，监控可视化看板；也是前端开发服务器常用端口。', kw: ['grafana', '看板', '监控', '可视化', '前端'] },
+  { port: 4317, proto: 'TCP', svc: 'OTLP gRPC', cn: 'OpenTelemetry 采集', cat: '监控日志', desc: 'OpenTelemetry Collector OTLP gRPC 端口（HTTP 4318），可观测性数据统一入口。', kw: ['otlp', 'opentelemetry', 'otel', '链路'] },
+  { port: 12201, proto: 'UDP', svc: 'GELF', cn: 'Graylog 日志', cat: '监控日志', desc: 'GELF 日志格式输入端口，Graylog 日志平台常用。', kw: ['gelf', 'graylog', '日志'] },
+  { port: 9411, proto: 'TCP', svc: 'Zipkin', cn: 'Zipkin 链路追踪', cat: '监控日志', desc: 'Zipkin 分布式链路追踪端口。', kw: ['zipkin', '链路', 'tracing'] },
+  { port: 10050, proto: 'TCP', svc: 'Zabbix Agent', cn: 'Zabbix 监控代理', cat: '监控日志', desc: 'Zabbix Agent 被动检查端口（主动 trapper 10051），传统企业监控。', kw: ['zabbix', '监控', 'agent'] },
+  { port: 2003, proto: 'TCP', svc: 'Graphite', cn: 'Graphite 指标', cat: '监控日志', desc: 'Graphite Carbon 明文指标接收端口（Pickle 2004）。', kw: ['graphite', 'carbon', '指标'] },
+  { port: 16686, proto: 'TCP', svc: 'Jaeger', cn: 'Jaeger 链路追踪', cat: '监控日志', desc: 'Jaeger UI 查询端口，CNCF 分布式链路追踪系统。', kw: ['jaeger', '链路', 'tracing'] },
+
+  // ---------- 开发常用 ----------
+  { port: 5173, proto: 'TCP', svc: 'Vite Dev', cn: 'Vite 开发服务器', cat: '开发常用', desc: 'Vite 前端开发服务器默认端口，Vue/React 现代脚手架标配。', kw: ['vite', 'vue', 'react', '前端', 'dev'] },
+  { port: 4200, proto: 'TCP', svc: 'Angular Dev', cn: 'Angular 开发服务器', cat: '开发常用', desc: 'Angular CLI ng serve 默认端口。', kw: ['angular', 'ng', '前端', 'dev'] },
+  { port: 4000, proto: 'TCP', svc: 'Phoenix/Dev', cn: '通用开发端口', cat: '开发常用', desc: 'Phoenix(Elixir)、Jekyll 等开发服务器常用端口。', kw: ['phoenix', 'elixir', 'jekyll', 'dev'] },
+  { port: 8888, proto: 'TCP', svc: 'Jupyter', cn: 'Jupyter 笔记本', cat: '开发常用', desc: 'Jupyter Notebook/Lab 默认端口，数据科学交互环境。', kw: ['jupyter', 'notebook', 'python', '数据'] },
+  { port: 9000, proto: 'TCP', svc: 'PHP-FPM', cn: 'PHP-FPM FastCGI', cat: '开发常用', desc: 'PHP-FPM FastCGI 端口，Nginx 反代 PHP 的标准上游；ClickHouse 原生协议也用 9000。', kw: ['php', 'fpm', 'fastcgi', 'nginx'] },
+  { port: 9229, proto: 'TCP', svc: 'Node Inspector', cn: 'Node 调试端口', cat: '开发常用', desc: 'Node.js --inspect 调试端口，Chrome DevTools 直连断点调试。', kw: ['node', 'inspect', 'debug', '调试'] },
+  { port: 4040, proto: 'TCP', svc: 'Spark UI', cn: 'Spark 任务界面', cat: '开发常用', desc: 'Spark 应用 Web UI 端口，查看任务/DAG/执行计划。', kw: ['spark', '大数据', 'ui'] },
+  { port: 5601, proto: 'TCP', svc: 'Kibana', cn: 'Kibana 日志看板', cat: '开发常用', desc: 'Kibana 默认端口，Elasticsearch 可视化与日志检索界面。', kw: ['kibana', 'elk', '日志', 'es'] },
+  { port: 35729, proto: 'TCP', svc: 'LiveReload', cn: 'LiveReload 热更新', cat: '开发常用', desc: 'LiveReload 浏览器热更新协议端口，前端静态开发常用。', kw: ['livereload', '热更新', '前端'] },
+  { port: 9001, proto: 'TCP', svc: 'Supervisor', cn: 'Supervisor 管理', cat: '开发常用', desc: 'Supervisord Web 管理端口，进程守护管理工具。', kw: ['supervisor', 'supervisord', '进程', '守护'] },
+];
+
+const CATS = [...new Set(PORT_DATA.map(p => p.cat))];
+
+/* ---------- 状态 ---------- */
+const LS_FAV = 'port-list-favs';
+const LS_RECENT = 'port-list-recent';
+const LS_THEME = 'port-list-theme';
+const RECENT_MAX = 24;
+
+let favs = new Set(readLS(LS_FAV, []));
+let recent = readLS(LS_RECENT, []);   // 端口 id（port+svc）数组，新→旧
+let activeTab = '全部';
+let query = '';
+let selectedId = null;
+
+function readLS(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v === null || v === undefined ? fallback : v;
+  } catch { return fallback; }
+}
+function writeLS(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* 隐私模式忽略 */ }
+}
+function pid(p) { return p.port + '/' + p.svc; }
+function byId(id) { return PORT_DATA.find(p => pid(p) === id); }
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const mainEl = $('main'), tabsEl = $('tabs');
+const searchInput = $('searchInput'), clearSearchBtn = $('clearSearch');
+const detailEl = $('detail'), detailBody = $('detailBody');
+
+/* ---------- 图标 ---------- */
+const SVG_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+const SVG_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+/* ---------- 搜索 ---------- */
+function matchPort(p, q) {
+  const ql = q.toLowerCase();
+  if (String(p.port).startsWith(ql)) return true;
+  if (p.svc.toLowerCase().includes(ql)) return true;
+  if (p.cn.includes(q)) return true;
+  return p.kw.some(k => k.toLowerCase().includes(ql));
+}
+
+function visiblePorts() {
+  let list = PORT_DATA;
+  if (activeTab !== '全部') list = list.filter(p => p.cat === activeTab);
+  if (query) list = list.filter(p => matchPort(p, query));
+  return list;
+}
+
+/* ---------- 渲染：tabs ---------- */
+function renderTabs() {
+  tabsEl.textContent = '';
+  for (const name of ['全部', ...CATS]) {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (name === activeTab ? ' active' : '');
+    btn.textContent = name;
+    btn.addEventListener('click', () => {
+      activeTab = name;
+      renderTabs();
+      renderMain();
+    });
+    tabsEl.appendChild(btn);
+  }
+}
+
+/* ---------- 渲染：主体 ---------- */
+function starBtn(id) {
+  const b = document.createElement('button');
+  b.className = 'fav-star' + (favs.has(id) ? ' on' : '');
+  b.title = '收藏';
+  b.innerHTML = SVG_STAR; // 静态常量，非用户输入
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    toggleFav(id);
+  });
+  return b;
+}
+
+function portCard(p) {
+  const id = pid(p);
+  const card = document.createElement('div');
+  card.className = 'port-card' + (id === selectedId ? ' selected' : '');
+  card.dataset.pid = id;
+
+  const port = document.createElement('div');
+  port.className = 'port';
+  port.textContent = p.port;
+
+  const svc = document.createElement('div');
+  svc.className = 'svc';
+  svc.textContent = p.svc;
+
+  const proto = document.createElement('div');
+  proto.className = 'proto';
+  proto.textContent = p.proto;
+
+  card.appendChild(starBtn(id));
+  card.appendChild(port);
+  card.appendChild(svc);
+  card.appendChild(proto);
+
+  card.addEventListener('click', () => selectPort(id));
+  card.addEventListener('mouseenter', e => showTooltip(e.currentTarget, `${p.svc} · ${p.cn}`));
+  card.addEventListener('mouseleave', hideTooltip);
+  return card;
+}
+
+function sectionEl(title, list, opts = {}) {
+  const sec = document.createElement('section');
+  sec.className = 'cat-section';
+
+  const h = document.createElement('h2');
+  h.className = 'cat-title';
+  const t = document.createElement('span');
+  t.textContent = title;
+  const cnt = document.createElement('span');
+  cnt.className = 'count';
+  cnt.textContent = list.length;
+  h.appendChild(t);
+  h.appendChild(cnt);
+  if (opts.clearable) {
+    const clr = document.createElement('button');
+    clr.className = 'title-clear';
+    clr.textContent = '清空';
+    clr.addEventListener('click', opts.onClear);
+    h.appendChild(clr);
+  }
+  sec.appendChild(h);
+
+  const grid = document.createElement('div');
+  grid.className = 'port-grid';
+  for (const p of list) grid.appendChild(portCard(p));
+  sec.appendChild(grid);
+  return sec;
+}
+
+function renderMain() {
+  mainEl.textContent = '';
+  const list = visiblePorts();
+  $('totalStat').textContent = PORT_DATA.length;
+  $('matchStat').textContent = list.length;
+
+  const favList = [...favs].map(byId).filter(Boolean);
+  const recentList = recent.map(byId).filter(Boolean);
+
+  if (activeTab === '全部' && !query) {
+    if (favList.length) {
+      mainEl.appendChild(sectionEl('⭐ 收藏', favList, {
+        clearable: true,
+        onClear: () => { favs.clear(); writeLS(LS_FAV, []); syncStars(); renderMain(); refreshDetailFav(); toast('已清空收藏'); },
+      }));
+    }
+    if (recentList.length) {
+      mainEl.appendChild(sectionEl('🕘 最近使用', recentList, {
+        clearable: true,
+        onClear: () => { recent = []; writeLS(LS_RECENT, []); renderMain(); toast('已清空最近使用'); },
+      }));
+    }
+  }
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    const big = document.createElement('div');
+    big.className = 'big';
+    big.textContent = '🔍';
+    const h3 = document.createElement('h3');
+    h3.textContent = '没有匹配的端口';
+    const p = document.createElement('p');
+    p.textContent = '试试端口号（3306）、服务名（mysql）或中文关键词（数据库）。';
+    empty.appendChild(big); empty.appendChild(h3); empty.appendChild(p);
+    mainEl.appendChild(empty);
+    return;
+  }
+
+  if (activeTab === '全部') {
+    for (const cat of CATS) {
+      const sub = list.filter(p => p.cat === cat);
+      if (sub.length) mainEl.appendChild(sectionEl(cat, sub));
+    }
+  } else {
+    mainEl.appendChild(sectionEl(activeTab, list));
+  }
+}
+
+/* ---------- 收藏 / 最近 ---------- */
+function toggleFav(id) {
+  if (favs.has(id)) { favs.delete(id); toast('已取消收藏'); }
+  else { favs.add(id); toast('已加入收藏'); }
+  writeLS(LS_FAV, [...favs]);
+  syncStars();
+  refreshDetailFav();
+  if (activeTab === '全部' && !query) renderMain();
+}
+
+function pushRecent(id) {
+  recent = [id, ...recent.filter(x => x !== id)].slice(0, RECENT_MAX);
+  writeLS(LS_RECENT, recent);
+  if (activeTab === '全部' && !query) renderMain();
+}
+
+function syncStars() {
+  document.querySelectorAll('.port-card').forEach(card => {
+    const star = card.querySelector('.fav-star');
+    if (star) star.classList.toggle('on', favs.has(card.dataset.pid));
+  });
+}
+
+/* ---------- 详情面板 ---------- */
+function detailRow(labelText, valueText, copyText) {
+  const row = document.createElement('div');
+  row.className = 'detail-row';
+  const label = document.createElement('label');
+  label.textContent = labelText;
+  const value = document.createElement('div');
+  value.className = 'value';
+  value.textContent = valueText;
+  value.title = valueText;
+  const btn = document.createElement('button');
+  btn.className = 'copy-mini';
+  btn.title = `复制${labelText}`;
+  btn.innerHTML = SVG_COPY; // 静态常量
+  btn.addEventListener('click', () => copyText_(copyText ?? valueText, labelText));
+  row.appendChild(label); row.appendChild(value); row.appendChild(btn);
+  return row;
+}
+
+function renderDetail() {
+  const p = byId(selectedId);
+  if (!p) return;
+  $('detailBig').textContent = p.port;
+  $('detailCn').textContent = p.svc;
+  $('detailEn').textContent = p.cn;
+
+  detailBody.textContent = '';
+  const st = document.createElement('div');
+  st.className = 'detail-section-title';
+  st.textContent = '端口信息';
+  detailBody.appendChild(st);
+  detailBody.appendChild(detailRow('端口号', String(p.port)));
+  detailBody.appendChild(detailRow('协议', p.proto));
+  detailBody.appendChild(detailRow('服务名', p.svc));
+  detailBody.appendChild(detailRow('分类', p.cat));
+
+  const st2 = document.createElement('div');
+  st2.className = 'detail-section-title';
+  st2.textContent = '说明';
+  detailBody.appendChild(st2);
+  const desc = document.createElement('div');
+  desc.className = 'detail-desc';
+  desc.textContent = p.desc;
+  detailBody.appendChild(desc);
+  refreshDetailFav();
+}
+
+function refreshDetailFav() {
+  const btn = $('detailFav');
+  btn.innerHTML = SVG_STAR;
+  btn.classList.toggle('on', !!selectedId && favs.has(selectedId));
+}
+
+function selectPort(id) {
+  selectedId = id;
+  renderDetail();
+  detailEl.classList.remove('hidden');
+  detailEl.classList.add('visible');
+  document.querySelectorAll('.port-card').forEach(card =>
+    card.classList.toggle('selected', card.dataset.pid === id));
+  pushRecent(id);
+}
+
+function closeDetail() {
+  selectedId = null;
+  detailEl.classList.add('hidden');
+  detailEl.classList.remove('visible');
+  document.querySelectorAll('.port-card.selected').forEach(el => el.classList.remove('selected'));
+}
+
+/* ---------- 复制 / Toast / Tooltip ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.innerHTML = SVG_CHECK; // 静态常量
+  el.appendChild(document.createTextNode(msg));
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+async function copyText_(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  toast(`已复制${label ? ' ' + label : ''}：${text}`);
+}
+
+const tooltipEl = $('tooltip');
+function showTooltip(anchor, text) {
+  tooltipEl.textContent = text;
+  const r = anchor.getBoundingClientRect();
+  tooltipEl.style.left = (r.left + r.width / 2) + 'px';
+  tooltipEl.style.top = r.top + 'px';
+  tooltipEl.classList.add('show');
+}
+function hideTooltip() { tooltipEl.classList.remove('show'); }
+
+/* ---------- 主题 ---------- */
+function applyTheme(theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  $('themeBtn').innerHTML = theme === 'dark' ? SVG_SUN : SVG_MOON;
+}
+function initTheme() {
+  const saved = localStorage.getItem(LS_THEME);
+  const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(theme);
+}
+$('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(LS_THEME, next); } catch { /* 忽略 */ }
+});
+
+/* ---------- 事件 ---------- */
+searchInput.addEventListener('input', () => {
+  query = searchInput.value.trim();
+  clearSearchBtn.classList.toggle('show', !!searchInput.value);
+  renderMain();
+});
+clearSearchBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  query = '';
+  clearSearchBtn.classList.remove('show');
+  renderMain();
+  searchInput.focus();
+});
+$('detailClose').addEventListener('click', closeDetail);
+$('detailFav').addEventListener('click', () => { if (selectedId) toggleFav(selectedId); });
+
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing) {
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+  } else if (e.key === 'Escape') {
+    if (typing) {
+      searchInput.value = '';
+      query = '';
+      clearSearchBtn.classList.remove('show');
+      renderMain();
+      searchInput.blur();
+    } else if (selectedId) {
+      closeDetail();
+    }
+  }
+});
+
+/* ---------- 启动 ---------- */
+initTheme();
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
