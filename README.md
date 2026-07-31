@@ -29,3 +29,7 @@
 🔗 **https://blog.wangruofeng007.com/port-list/**
 
 源码仓库：https://github.com/wangruofeng/port-list
+
+## 开源许可
+
+本项目基于 [MIT License](LICENSE) 开源，可自由使用、复制、修改与分发。
